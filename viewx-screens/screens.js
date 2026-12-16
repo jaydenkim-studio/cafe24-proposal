@@ -414,14 +414,14 @@
 
   /* ---------- overview ---------- */
   const FLOWS = [
-    { key: 'A', name: '상품에서 바로 시작', rec: true, line: '상품을 고르고 채널을 바꿉니다.', steps: [['a1', '상품 목록'], ['a2', '첫 장면·채널 고르기'], ['a3', '비용 확인'], ['a4', '첫 영상 확인'], ['a5', '결과·다시 쓰기']], when: '알릴 상품이 이미 정해졌을 때', again: '고른 구성이 남아 다음 상품은 한 번에' },
-    { key: 'B', name: '채널 제안 비교', line: '채널이 제안한 첫 장면을 비교합니다.', steps: [['b1', '방향 정하고 모집'], ['b2', '제안 비교'], ['b3', '선정·결제'], ['b4', '초안 확인·게시']], when: '어떻게 소개할지 아이디어가 필요할 때', again: '맞았던 채널을 다음 모집에 다시 부름' },
-    { key: 'C', name: '이번 주 홍보 관리', line: '이번 주에 알릴 상품만 고릅니다.', steps: [['c1', '이번 주 할 일'], ['c2', '알림 조건'], ['c3', '초안 정리']], when: '재입고나 행사처럼 알릴 때가 정해졌을 때', again: '홈에서 이번 주 할 일만 정리' },
+    { key: 'A', name: '상품에서 바로 시작', rec: true, line: '상품을 고르고 채널을 바꿉니다.', steps: [['a1', '상품 목록'], ['a2', '첫 장면·채널 고르기'], ['a3', '비용 확인'], ['a4', '첫 영상 확인'], ['a5', '결과·다시 쓰기']], when: '알릴 상품이 이미 정해졌을 때', again: '저장한 구성으로 다른 상품도 만듭니다.' },
+    { key: 'B', name: '채널 제안 비교', line: '채널이 제안한 첫 장면을 비교합니다.', steps: [['b1', '방향 정하고 모집'], ['b2', '제안 비교'], ['b3', '선정·결제'], ['b4', '초안 확인·게시']], when: '어떻게 소개할지 아이디어가 필요할 때', again: '마음에 든 채널을 다시 부릅니다.' },
+    { key: 'C', name: '이번 주 홍보 관리', line: '이번 주에 알릴 상품만 고릅니다.', steps: [['c1', '이번 주 할 일'], ['c2', '알림 조건'], ['c3', '초안 정리']], when: '재입고나 행사처럼 알릴 때가 정해졌을 때', again: '홈에서 이번 주 할 일을 모아 봅니다.' },
   ];
   const GUARDS = [
     ['채널 이름·운영사·추천 이유를 보고 셀러가 바꿉니다.', 'a2', '채널 고르기'],
     ['비용과 범위를 결제 전에 봅니다.', 'a3', '비용 확인'],
-    ['셀러가 확인한 영상만 올라갑니다.', 'a4', '첫 영상 확인'],
+    ['셀러가 첫 영상을 보고 승인해야 올라갑니다.', 'a4', '첫 영상 확인'],
     ['고른 구성과 결과가 셀러 관리자에 남습니다.', 'a5', '결과·다시 쓰기'],
   ];
   function OV() {
@@ -438,7 +438,7 @@
         </article>`).join('');
     const guards = GUARDS.map(([txt, r, label]) => `<li><span>${txt}</span><a class="linkish" href="#${r}">${label}</a></li>`).join('');
     return `<section class="ov" aria-labelledby="ov-t">
-      <div><h1 id="ov-t" tabindex="-1" data-title>내 상품을 어떤 채널에 올릴까요?</h1><p class="ov__ans">뷰엑스가 추천하고, 상품·첫 장면·채널은 셀러가 직접 고릅니다. 셀러가 확인한 영상만 올라갑니다.</p><p class="ov__flags"><span class="tag">카페24 관리자 연동 예시</span><span class="tag tag--virtual">예시 화면 · 데이터는 가상</span></p></div>
+      <div><h1 id="ov-t" tabindex="-1" data-title>내 상품을 어떤 채널에 올릴까요?</h1><p class="ov__ans">뷰엑스가 추천하고, 상품·첫 장면·채널은 셀러가 직접 고릅니다. 셀러가 첫 영상을 확인해야 올라갑니다.</p><p class="ov__flags"><span class="tag">카페24 관리자 연동 예시</span><span class="tag tag--virtual">예시 화면 · 데이터는 가상</span></p></div>
       <section class="panel panel--vx" aria-labelledby="ov-q"><div class="panel__head"><h2 id="ov-q">바로 해 보기</h2><span class="tag tag--vx">제휴 시 추가</span><span class="right"><a class="linkish" href="#a1">상품 목록</a><a class="linkish" href="#c1">관리자 홈</a></span></div>
         <div class="quick">
           <div class="quick__row">${thumb(p.kind)}<span class="quick__what"><b>${esc(p.name)}</b><span>숏폼 ${SF[sf].label} · 가상 판매가 ${won(p.price)}</span></span><span class="actions">${actionsFor(p.id, sf)}</span></div>
@@ -768,16 +768,29 @@
           <div class="actions"><button type="button" class="btn ${b.chosen === key ? 'btn--vx' : 'btn--line'}" data-act="b-choose" data-id="${key}">이 제안 선택</button>${b.chosen === key ? '<span class="tag tag--vx">선택됨</span>' : ''}</div></div>
       </article>`; }).join('')}</div>`);
   }
+  function bExample() {
+    const b = S.b;
+    const chosen = b.chosen || (b.makeVideo ? 'direct' : 'indie');
+    const key = `${chosen}|${b.direction}`;
+    const ex = S.bEx && S.bEx.key === key ? S.bEx : { revision: null, published: false };
+    return { ...b, chosen, selected: true, paid: true, revision: ex.revision, published: ex.published };
+  }
+  function bTarget() {
+    if (S.b.paid) return S.b;
+    const v = bExample(); const key = `${v.chosen}|${v.direction}`;
+    if (!S.bEx || S.bEx.key !== key) S.bEx = { key, revision: null, published: false };
+    return S.bEx;
+  }
   function B3() {
     const b = S.b;
-    let example = false;
-    if (!b.chosen) { b.chosen = b.makeVideo ? 'direct' : 'indie'; example = true; save(); }
-    const pr = B_PROPS[b.chosen];
+    const example = !b.chosen;
+    const chosen = b.chosen || (b.makeVideo ? 'direct' : 'indie');
+    const pr = B_PROPS[chosen];
     return shell('b3', '크리에이터 마케팅 > 슈퍼딜 > 선정', `${head('b3', '<span class="tag tag--native">기존 메뉴를 바탕으로 만든 예시</span>')}
-      ${example ? '<p class="msg msg--info" role="status">예시 상태입니다. 제안 하나를 골라 둔 상태로 엽니다.</p>' : ''}
+      ${example ? '<p class="msg msg--info" role="status">예시로 보는 화면입니다. 제안을 고르기 전이라 실제 선정은 하지 않았습니다.</p>' : ''}
       <div class="cost">
         <section class="panel" aria-labelledby="b3-p"><div class="panel__head"><h2 id="b3-p">선택한 제안</h2><span class="right"><a class="linkish" href="#b2">다시 비교</a></span></div>
-          <div class="panel__body"><div class="proposal">${propFrame(b.chosen, b.direction)}<div class="proposal__body"><h3>${esc(pr.name)}<span class="tag ${b.chosen === 'direct' ? 'tag--direct' : 'tag--indie'}">${esc(pr.op)}</span><span class="tag tag--virtual">가상</span></h3><p class="proposal__idea">${esc(pr.idea[b.direction])}</p></div></div></div></section>
+          <div class="panel__body"><div class="proposal">${propFrame(chosen, b.direction)}<div class="proposal__body"><h3>${esc(pr.name)}<span class="tag ${chosen === 'direct' ? 'tag--direct' : 'tag--indie'}">${esc(pr.op)}</span><span class="tag tag--virtual">가상</span></h3><p class="proposal__idea">${esc(pr.idea[b.direction])}</p></div></div></div></section>
         <section class="panel" aria-labelledby="b3-c"><div class="panel__head"><h2 id="b3-c">제작 조건</h2></div>
           <div class="panel__body"><dl class="kv">
             <div><dt>제작비</dt><dd>슈퍼딜에 등록한 조건</dd></div>
@@ -787,18 +800,15 @@
           </dl>
           <p class="note">설명을 위한 예시입니다. 금액은 청구되지 않습니다.</p>
           <div class="actions">
-            <button type="button" class="btn btn--native" data-act="b-select"${b.selected ? ' disabled' : ''}>${b.selected ? '선정 확정됨' : '선정 확정'}</button>
-            <button type="button" class="btn btn--native" data-act="b-pay"${b.selected ? '' : ' disabled'}>슈퍼딜 예시 결제</button>
+            <button type="button" class="btn btn--native" data-act="b-select" data-id="${chosen}"${b.selected ? ' disabled' : ''}>${b.selected ? '선정 확정됨' : '선정 확정'}</button>
+            ${b.paid ? '<a class="btn btn--native" href="#b4">초안 보기</a>' : `<button type="button" class="btn btn--native" data-act="b-pay"${b.selected ? '' : ' disabled'}>슈퍼딜 예시 결제</button>`}
           </div>
           <p class="note">선정과 결제는 따로 합니다.</p></div></section>
       </div>`);
   }
   function B4() {
-    const b = S.b;
-    let example = false;
-    if (!b.chosen) { b.chosen = b.makeVideo ? 'direct' : 'indie'; example = true; }
-    if (!b.paid) { b.selected = true; b.paid = true; example = true; }
-    save();
+    const example = !S.b.paid;
+    const b = example ? bExample() : S.b;
     const pr = B_PROPS[b.chosen]; const dir = b.direction;
     const locked = b.revision && b.revision.status === 'requested';
     const rv = b.revision && b.revision.status === 'ready';
@@ -811,7 +821,7 @@
       <div class="metric-off"><b>카페24 성과 리포트</b><span>제공 범위 안에서 확인합니다.</span><span class="tag tag--off">예시 생략</span></div>
       <div class="actions"><label class="check"><input type="checkbox" data-act="b-invite"${b.inviteNext === false ? '' : ' checked'}>이 채널을 다음 모집에 다시 부르기</label><button type="button" class="btn" data-act="b-again">이 가이드로 다시 모집</button><span class="note">상품, 제작비, 영상 권리는 복사하지 않습니다.</span></div></div></section>` : '';
     return shell('b4', '크리에이터 마케팅 > 슈퍼딜 > 콘텐츠 검토', `${head('b4', '<span class="tag tag--native">기존 메뉴를 바탕으로 만든 예시</span>')}
-      ${example ? '<p class="msg msg--info" role="status">예시 상태입니다. 선정과 결제를 마친 상태로 엽니다.</p>' : ''}
+      ${example ? '<p class="msg msg--info" role="status">예시로 보는 화면입니다. 실제 선정·결제 상태는 바뀌지 않습니다.</p>' : ''}
       <div class="compare">
         <section class="panel" aria-labelledby="b4-a"><div class="panel__head"><h2 id="b4-a">제안한 첫 장면</h2><span class="note right">${esc(pr.name)}</span></div><div class="panel__body"><div class="scenes"><div>${propFrame(b.chosen, dir)}</div></div><p class="note--md">${esc(pr.idea[dir])}</p></div></section>
         <section class="panel" aria-labelledby="b4-b"><div class="panel__head"><h2 id="b4-b">제출한 초안</h2>${rv ? '<span class="tag tag--vx">수정본</span>' : ''}</div><div class="panel__body">${draft}
@@ -1131,21 +1141,21 @@
     },
     'b-dir'(el) { S.b.direction = el.value; save(); render(); },
     'b-make'() { S.b.makeVideo = !S.b.makeVideo; if (!S.b.makeVideo && S.b.chosen === 'direct') S.b.chosen = null; save(); render(); const b = appEl.querySelector('[data-act="b-make"]'); if (b) b.focus(); },
-    'b-recruit'() { S.b.chosen = null; S.b.selected = false; S.b.paid = false; S.b.revision = null; S.b.published = false; save(); go('b2'); },
+    'b-recruit'() { S.bEx = null; S.b.chosen = null; S.b.selected = false; S.b.paid = false; S.b.revision = null; S.b.published = false; save(); go('b2'); },
     'b-choose'(el) { S.b.chosen = el.dataset.id; S.b.selected = false; S.b.paid = false; S.b.revision = null; S.b.published = false; save(); go('b3'); },
-    'b-select'() { S.b.selected = true; save(); render(); say('선정을 확정했습니다. 결제 대기 상태입니다.'); const b = appEl.querySelector('[data-act="b-pay"]'); if (b) b.focus(); },
+    'b-select'(el) { if (el && el.dataset.id) S.b.chosen = el.dataset.id; S.b.selected = true; save(); render(); say('선정을 확정했습니다. 결제 대기 상태입니다.'); const b = appEl.querySelector('[data-act="b-pay"]'); if (b) b.focus(); },
     'b-pay'() { if (!S.b.selected) return; S.b.paid = true; save(); go('b4'); },
     'b-rev-open'() {
       openDlg('수정 요청', `<fieldset class="reasons"><legend class="note">무엇을 고칠까요?</legend><label class="check"><input type="radio" name="brev" value="long" checked>첫 장면을 더 오래 보여 주세요</label><label class="check"><input type="radio" name="brev" value="guide">제작가이드 문구를 자막에 넣어 주세요</label></fieldset>
         <div class="actions"><button type="button" class="btn btn--native" data-act="b-rev-send">수정 요청 보내기</button><button type="button" class="btn" data-act="close">취소</button></div>`);
     },
-    'b-rev-send'() { const v = (dlg.querySelector('input[name="brev"]:checked') || {}).value || 'long'; S.b.revision = { status: 'requested', kind: v }; save(); render(); closeDlg('[data-act="b-rev-ready"]'); say('수정을 요청했습니다.'); },
-    'b-rev-ready'() { S.b.revision = { status: 'ready', kind: (S.b.revision && S.b.revision.kind) || 'long' }; save(); render(); say('수정본이 도착했습니다.'); },
-    'b-publish'() { if (S.b.revision && S.b.revision.status === 'requested') return; S.b.published = true; save(); render(); say('게시했습니다. 결과는 예시 집계입니다.'); },
+    'b-rev-send'() { const v = (dlg.querySelector('input[name="brev"]:checked') || {}).value || 'long'; bTarget().revision = { status: 'requested', kind: v }; save(); render(); closeDlg('[data-act="b-rev-ready"]'); say('수정을 요청했습니다.'); },
+    'b-rev-ready'() { const tg = bTarget(); tg.revision = { status: 'ready', kind: (tg.revision && tg.revision.kind) || 'long' }; save(); render(); say('수정본이 도착했습니다.'); },
+    'b-publish'() { const tg = bTarget(); if (tg.revision && tg.revision.status === 'requested') return; tg.published = true; save(); render(); say('게시했습니다. 결과는 예시 집계입니다.'); },
     'b-again'() {
-      const invite = S.b.inviteNext === false ? null : S.b.chosen;
+      const invite = S.b.inviteNext === false ? null : (S.b.paid ? S.b : bExample()).chosen;
       const keep = { direction: S.b.direction, makeVideo: S.b.makeVideo, inviteNext: S.b.inviteNext !== false };
-      S.b = { ...keep, chosen: null, selected: false, paid: false, revision: null, published: false, invite };
+      S.b = { ...keep, chosen: null, selected: false, paid: false, revision: null, published: false, invite }; S.bEx = null;
       S.flash = { route: 'b1', text: `지난 가이드의 소개 방향을 불러왔습니다.${invite ? ` ‘${B_PROPS[invite].name}’도 다시 부릅니다.` : ''} 상품, 제작비, 영상 권리는 새로 정합니다.` };
       save(); go('b1');
     },
