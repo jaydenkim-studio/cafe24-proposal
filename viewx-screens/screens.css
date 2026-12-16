@@ -208,7 +208,8 @@ svg { display: block; }
 .tbl th, .tbl td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-rule); text-align: left; vertical-align: middle; }
 .tbl thead th { background: var(--color-surface-2); color: var(--color-ink-2); font-weight: 500; white-space: nowrap; font-size: var(--fs-xs); }
 .tbl tbody tr:hover { background: var(--color-surface-2); }
-.tbl .c-check { width: 40px; }
+.tbl .c-check { width: 44px; padding-left: var(--space-1); padding-right: var(--space-1); }
+.c-check .check { min-width: 44px; justify-content: center; }
 .tbl .c-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tbl .c-act { white-space: nowrap; }
 .tbl tfoot td { font-weight: 700; background: var(--color-surface-2); }
@@ -301,7 +302,7 @@ svg { display: block; }
 .actbar__sum { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); min-width: 0; font-size: var(--fs-md); }
 .actbar__sum b { font-weight: 700; }
 .actbar__btns { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-left: auto; }
-.actbar__warn { flex-basis: 100%; }
+.actbar__warn { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .search-bar { display: none; }
 .inbox-item__done { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); }
 .demo__tag--nav { display: none; }
@@ -380,13 +381,28 @@ svg { display: block; }
 .ov h1 { font-size: var(--fs-2xl); line-height: 1.3; font-weight: 700; letter-spacing: -0.015em; }
 .ov__ans { font-size: var(--fs-lg); color: var(--color-ink-2); margin-top: var(--space-2); }
 .ov__flags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
-.ov__ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
-.way { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-2) var(--space-4); border: 1px solid var(--color-rule-2); border-radius: var(--radius); background: var(--color-surface); color: var(--color-ink); text-decoration: none; }
-.way:hover { border-color: var(--color-accent-line); background: var(--color-accent-soft); }
-.way b { display: inline-grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border-radius: var(--radius); background: var(--color-surface-3); font-weight: 700; }
-.way span:not(.tag) { font-size: var(--fs-md); }
-.way .tag { margin-left: auto; }
 .quick { display: grid; }
+.flows { display: grid; gap: var(--space-3); }
+.flows__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+.flows__head h2, .guards h2 { font-size: var(--fs-lg); font-weight: 700; }
+.flow { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-rule-2); border-radius: var(--radius); background: var(--color-surface); }
+.flow--rec { border-color: var(--color-accent-line); }
+.flow__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.flow__key { display: inline-grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border-radius: var(--radius); background: var(--color-surface-3); font-weight: 700; }
+.flow__head h3 { font-size: var(--fs-md); font-weight: 700; }
+.flow__head p { color: var(--color-ink-2); }
+.flow__steps { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.flow__steps li { display: flex; align-items: center; gap: var(--space-2); }
+.flow__steps li + li::before { content: "→" / ""; color: var(--color-muted); }
+.step { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--color-rule-2); border-radius: var(--radius); background: var(--color-surface-2); color: var(--color-ink); font-size: var(--fs-sm); text-decoration: none; }
+.step:hover { border-color: var(--color-accent-line); background: var(--color-accent-soft); }
+.flow__why { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); font-size: var(--fs-sm); }
+.flow__why div { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.flow__why dt { color: var(--color-muted); }
+.flow__why dd { font-weight: 500; }
+.guards { display: grid; gap: var(--space-3); }
+.guards ul { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-3); }
+.guards li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); padding: var(--space-1) var(--space-4); border: 1px solid var(--color-rule); border-radius: var(--radius); background: var(--color-surface); }
 .quick__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-rule); }
 .quick__row:last-child { border-bottom: 0; }
 .quick__row .thumb { width: 44px; height: 44px; }
@@ -525,13 +541,13 @@ dialog::backdrop { background: var(--color-backdrop); }
   .search.is-collapsed { display: none; }
   .tbl--a1 tr { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: var(--space-2); }
   .tbl--a1 td { grid-column: 2; order: 3; }
-  .tbl--a1 td.c-check { grid-column: 1; grid-row: 1 / span 2; order: 0; width: auto; align-self: start; }
+  .tbl--a1 td.c-check { grid-column: 1; grid-row: 1 / span 2; order: 0; width: auto; align-self: start; padding-left: 0; padding-right: 0; }
   .tbl--a1 td.c-prod { order: 1; grid-template-columns: minmax(0, 1fr); }
   .tbl--a1 td.c-sf { order: 2; grid-template-columns: minmax(0, 1fr); }
   .tbl--a1 td.c-prod::before, .tbl--a1 td.c-sf::before { content: none; }
-  .ov__ways { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-  .way { min-height: 48px; }
   .inbox-item__done { grid-column: 1 / -1; justify-content: flex-start; }
+  .guards ul { grid-template-columns: minmax(0, 1fr); }
+  .flow { padding: var(--space-3); }
 }
 
 @media (prefers-reduced-motion: reduce) {

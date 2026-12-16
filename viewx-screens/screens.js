@@ -126,7 +126,7 @@
       inbox: { week: 'this', done: false, items: [{ productId: 'P03', why: 'restock', decision: null }, { productId: 'P02', why: 'event', decision: null }] },
       a: { productId: 'P01', rights: false, showAll: false, tab: 'all', excludeSwapped: true, rowMsg: null },
       view: { a4: null, a5: null, a5All: false },
-      b: { direction: 'compare', makeVideo: true, chosen: null, selected: false, paid: false, revision: null, published: false },
+      b: { direction: 'compare', makeVideo: true, chosen: null, selected: false, paid: false, revision: null, published: false, invite: null, inviteNext: true },
       c: { picked: [], draft: null, saved: false },
       list: { q: '', sale: 'all', display: 'all', sf: 'all', applied: { q: '', sale: 'all', display: 'all', sf: 'all' }, checked: [], open: false },
       flash: null,
@@ -177,7 +177,7 @@
     return r.slice(0, 10);
   }
   function draftFor(pid) {
-    if (!S.drafts[pid]) S.drafts[pid] = { scene: 'fold', roster: recommended(), swaps: {} };
+    if (!S.drafts[pid]) S.drafts[pid] = { scene: 'fold', roster: recommended(), swaps: {}, added: [] };
     return S.drafts[pid];
   }
   function result(pid, ch) {
@@ -196,7 +196,8 @@
   function rosterWarn(rc) {
     if (rc.closed.length) return `${rc.closed.map((x) => `‘${CH[x].name}’`).join(', ')} 일정이 마감됐습니다. 이 채널만 다시 고르세요.`;
     if (rc.dup) return '같은 채널이 두 번 들어 있습니다. 한 곳을 다른 채널로 바꾸세요.';
-    if (rc.n !== 10) return `채널이 ${rc.n}곳입니다. 10곳을 채워 주세요.`;
+    if (rc.n < 10) return `${rc.n === 9 ? '한 곳이' : `${10 - rc.n}곳이`} 더 필요합니다. 제외한 채널 중 다시 쓸 곳을 골라 주세요.`;
+    if (rc.n > 10) return `채널이 ${rc.n}곳입니다. 10곳만 고르세요.`;
     return '';
   }
   function titleOf(r) {
@@ -204,8 +205,8 @@
     if (S.inbox.week === 'next' && r === 'c1') return '다음 주 숏폼 할 일';
     return TITLES[r];
   }
-  function actbar(sum, btns, warn) {
-    return `<div class="actbar"><p class="actbar__sum">${sum}</p><div class="actbar__btns">${btns}</div>${warn ? `<p class="msg msg--lock actbar__warn" role="status">${esc(warn)}</p>` : ''}</div>`;
+  function actbar(sum, btns, warn, extra) {
+    return `<div class="actbar"><p class="actbar__sum">${sum}</p><div class="actbar__btns">${btns}</div>${warn ? `<p class="msg msg--lock actbar__warn" role="status"><span>${esc(warn)}</span>${extra || ''}</p>` : ''}</div>`;
   }
 
   /* ---------- drawing ---------- */
@@ -287,7 +288,7 @@
     b1: { d: '소개 방향을 정하고 모집을 엽니다.', l: '카페24 슈퍼딜 등록 화면을 그대로 씁니다.', r: '쓴 가이드를 다음 모집에 다시 씁니다.', cafe: '브랜디드/PPL 등록과 제작가이드.', dev: '‘영상 제작까지 맡기기’ 선택.', talk: '직영 채널 참여 자격과 표시 방식.' },
     b2: { d: '두 제안 중 하나를 고릅니다.', l: '슈퍼딜 신청자 목록에서 봅니다.', r: '맞는 채널을 다음 후보로 남깁니다.', cafe: '지원과 선정.', dev: '첫 장면 제안 비교, 직영 운영사 표시.', talk: '제안 시안 노출 방식.' },
     b3: { d: '선정과 결제를 따로 확인합니다.', l: '결제는 슈퍼딜 기준을 따릅니다.', r: '어떤 조건으로 진행했는지 남습니다.', cafe: '선정, 제작비 결제.', dev: '선정 조건 요약.', talk: '직영 채널의 제작비 기준.' },
-    b4: { d: '제안한 장면대로 만들었는지 확인합니다.', l: '슈퍼딜 콘텐츠 검토 절차를 씁니다.', r: '쓴 가이드로 다시 모집합니다.', cafe: '콘텐츠 검토와 수정 요청, 성과 리포트.', dev: '제안과 초안 나란히 비교.', talk: '제출물 사용 범위.' },
+    b4: { d: '제안한 장면대로 만들었는지 확인합니다.', l: '슈퍼딜 콘텐츠 검토 절차를 씁니다.', r: '쓴 가이드와 맞았던 채널로 다시 모집합니다.', cafe: '콘텐츠 검토와 수정 요청, 성과 리포트.', dev: '제안과 초안 나란히 비교.', talk: '제출물 사용 범위.' },
     c1: { d: '이번 주에 할 일을 고릅니다.', l: '관리자 홈에 숏폼 할 일이 모입니다.', r: '매번 상품을 찾지 않아도 됩니다.', cafe: '관리자 홈 요약.', dev: '이번 주 숏폼 할 일, 알림 숫자.', talk: '관리자 홈 연결.' },
     c2: { d: '상품마다 알림 받을 때를 정합니다.', l: '재입고와 행사 정보에 맞춰 초안을 준비합니다.', r: '설정은 다음 입고와 행사에도 남습니다.', dev: '상품별 알림 조건.', talk: '재고와 프로모션 정보 연결.' },
     c3: { d: '이번 주에 할 일만 남깁니다.', l: '정리한 결과가 홈과 상품 목록에 반영됩니다.', r: '나중에 볼 건은 다음 주에 다시 보입니다.', dev: '주간 확인함.', talk: '알림 전달 방식.' },
@@ -412,6 +413,17 @@
   }
 
   /* ---------- overview ---------- */
+  const FLOWS = [
+    { key: 'A', name: '상품에서 바로 시작', rec: true, line: '상품을 고르고 채널을 바꿉니다.', steps: [['a1', '상품 목록'], ['a2', '첫 장면·채널 고르기'], ['a3', '비용 확인'], ['a4', '첫 영상 확인'], ['a5', '결과·다시 쓰기']], when: '알릴 상품이 이미 정해졌을 때', again: '고른 구성이 남아 다음 상품은 한 번에' },
+    { key: 'B', name: '채널 제안 비교', line: '채널이 제안한 첫 장면을 비교합니다.', steps: [['b1', '방향 정하고 모집'], ['b2', '제안 비교'], ['b3', '선정·결제'], ['b4', '초안 확인·게시']], when: '어떻게 소개할지 아이디어가 필요할 때', again: '맞았던 채널을 다음 모집에 다시 부름' },
+    { key: 'C', name: '이번 주 홍보 관리', line: '이번 주에 알릴 상품만 고릅니다.', steps: [['c1', '이번 주 할 일'], ['c2', '알림 조건'], ['c3', '초안 정리']], when: '재입고나 행사처럼 알릴 때가 정해졌을 때', again: '홈에서 이번 주 할 일만 정리' },
+  ];
+  const GUARDS = [
+    ['채널 이름·운영사·추천 이유를 보고 셀러가 바꿉니다.', 'a2', '채널 고르기'],
+    ['비용과 범위를 결제 전에 봅니다.', 'a3', '비용 확인'],
+    ['셀러가 확인한 영상만 올라갑니다.', 'a4', '첫 영상 확인'],
+    ['고른 구성과 결과가 셀러 관리자에 남습니다.', 'a5', '결과·다시 쓰기'],
+  ];
   function OV() {
     const p = PRODUCTS[0]; const sf = sfOf(p.id); const c = counts(); const ib = S.inbox;
     const wk = ib.week === 'next' ? '다음 주' : '이번 주';
@@ -419,18 +431,23 @@
     if (ib.done) drafts = `<div class="quick__row"><span class="quick__what"><b>${wk} 초안 정리 결과</b><span>준비 ${c.ready}건 · 나중 ${c.later}건</span></span><a class="btn btn--line" href="#c3">확인함 보기</a></div>`;
     else if (c.unsorted) drafts = `<div class="quick__row"><span class="quick__what"><b>${wk} 초안 ${c.unsorted}건</b><span>지금 준비, 나중에 보기, 넘기기로 나눕니다.</span></span><a class="btn btn--vx" href="#c3">정리하기</a></div>`;
     else drafts = `<div class="quick__row"><span class="quick__what"><b>${wk} 초안 0건</b><span>알림을 켠 상품에 초안이 오면 여기에 모입니다.</span></span><a class="btn" href="#c2">알림 조건 보기</a></div>`;
+    const flows = FLOWS.map((f) => `<article class="flow${f.rec ? ' flow--rec' : ''}" aria-labelledby="flow-${f.key}">
+          <div class="flow__head"><b class="flow__key" aria-hidden="true">${f.key}</b><h3 id="flow-${f.key}">${f.name}</h3>${f.rec ? '<span class="tag tag--vx">추천</span>' : ''}<p>${f.line}</p></div>
+          <ol class="flow__steps" aria-label="${f.name} 단계">${f.steps.map(([r, label]) => `<li><a class="step" href="#${r}">${label}</a></li>`).join('')}</ol>
+          <dl class="flow__why"><div><dt>언제 쓰나</dt><dd>${f.when}</dd></div><div><dt>다시 쓰게 되는 이유</dt><dd>${f.again}</dd></div></dl>
+        </article>`).join('');
+    const guards = GUARDS.map(([txt, r, label]) => `<li><span>${txt}</span><a class="linkish" href="#${r}">${label}</a></li>`).join('');
     return `<section class="ov" aria-labelledby="ov-t">
       <div><h1 id="ov-t" tabindex="-1" data-title>내 상품을 어떤 채널에 올릴까요?</h1><p class="ov__ans">뷰엑스가 추천하고, 상품·첫 장면·채널은 셀러가 직접 고릅니다. 셀러가 확인한 영상만 올라갑니다.</p><p class="ov__flags"><span class="tag">카페24 관리자 연동 예시</span><span class="tag tag--virtual">예시 화면 · 데이터는 가상</span></p></div>
-      <nav class="ov__ways" aria-label="세 가지 방법">
-        <a class="way" href="#a1"><b>A</b><span>상품을 고르고 채널을 바꿉니다.</span><span class="tag tag--vx">추천</span></a>
-        <a class="way" href="#b1"><b>B</b><span>채널이 제안한 첫 장면을 비교합니다.</span></a>
-        <a class="way" href="#c1"><b>C</b><span>이번 주에 알릴 상품만 고릅니다.</span></a>
-      </nav>
       <section class="panel panel--vx" aria-labelledby="ov-q"><div class="panel__head"><h2 id="ov-q">바로 해 보기</h2><span class="tag tag--vx">제휴 시 추가</span><span class="right"><a class="linkish" href="#a1">상품 목록</a><a class="linkish" href="#c1">관리자 홈</a></span></div>
         <div class="quick">
           <div class="quick__row">${thumb(p.kind)}<span class="quick__what"><b>${esc(p.name)}</b><span>숏폼 ${SF[sf].label} · 가상 판매가 ${won(p.price)}</span></span><span class="actions">${actionsFor(p.id, sf)}</span></div>
           ${drafts}
         </div></section>
+      <section class="flows" aria-labelledby="ov-f"><div class="flows__head"><h2 id="ov-f">세 안의 흐름</h2><p class="note">단계를 누르면 그 화면으로 갑니다.</p></div>
+        ${flows}
+      </section>
+      <section class="guards" aria-labelledby="ov-g"><h2 id="ov-g">${SHARE ? '셀러가 직접 정하는 장치' : '대행처럼 보이지 않게 한 장치'}</h2><ul>${guards}</ul></section>
       <p class="note">결제, 게시, 알림은 실제로 일어나지 않습니다.</p>
     </section>`;
   }
@@ -486,12 +503,14 @@
   function chRow(cid, d, msg) {
     const c = CH[cid];
     const swappedIn = Object.prototype.hasOwnProperty.call(d.swaps, cid);
+    const addedIn = (d.added || []).includes(cid);
     let act;
     if (c.closed) act = `<button type="button" class="btn btn--sm btn--vx" data-act="swap" data-id="${cid}" aria-haspopup="dialog" aria-label="${esc(c.name)} 대신 다시 고르기">다시 고르기</button>`;
+    else if (addedIn) act = `<button type="button" class="btn btn--sm" data-act="remove-added" data-id="${cid}" aria-label="${esc(c.name)} 빼기">빼기</button>`;
     else if (swappedIn) act = `<button type="button" class="btn btn--sm" data-act="unswap" data-id="${cid}">되돌리기</button>`;
     else act = `<button type="button" class="btn btn--sm btn--line" data-act="swap" data-id="${cid}" aria-haspopup="dialog" aria-label="${esc(c.name)} 바꾸기">바꾸기</button>`;
-    const flag = c.closed ? '<span class="tag tag--off">이번 일정 마감</span>' : (swappedIn ? '<span class="tag tag--vx">바꾼 채널</span>' : '');
-    return `<li class="chrow${swappedIn ? ' is-swapped' : ''}${c.closed ? ' is-closed' : ''}">
+    const flag = c.closed ? '<span class="tag tag--off">이번 일정 마감</span>' : (addedIn ? '<span class="tag tag--vx">다시 넣은 채널</span>' : (swappedIn ? '<span class="tag tag--vx">바꾼 채널</span>' : ''));
+    return `<li class="chrow${swappedIn || addedIn ? ' is-swapped' : ''}${c.closed ? ' is-closed' : ''}">
       <figure class="chrow__scene">${thumb(c.kind, 2)}<figcaption>대표 장면</figcaption></figure>
       <div class="chrow__body">
         <p class="ch-name"><b>${esc(c.name)}</b><span class="tag tag--direct">메타버즈 직영</span><span class="tag tag--virtual">가상</span>${flag}</p>
@@ -506,7 +525,8 @@
     const pid = S.a.productId; const p = prod(pid); const d = draftFor(pid); const k = KINDS[p.kind];
     const rc = rosterCheck(d.roster); const warn = rosterWarn(rc);
     const rowMsg = S.a.rowMsg || null; if (rowMsg) { S.a.rowMsg = null; save(); }
-    const extra = d.roster.slice(3).filter((x) => CH[x].closed || (rowMsg && rowMsg.id === x));
+    const extra = d.roster.slice(3).filter((x) => CH[x].closed || (d.added || []).includes(x) || (rowMsg && rowMsg.id === x));
+    const addBtn = rc.n < 10 && !rc.dup && !rc.closed.length ? '<button type="button" class="btn btn--sm btn--vx" data-act="add-open" aria-haspopup="dialog">채널 한 곳 추가</button>' : '';
     const shown = S.a.showAll ? d.roster : d.roster.slice(0, 3).concat(extra);
     const more = d.roster.length - shown.length;
     const swapped = Object.keys(d.swaps).length;
@@ -516,12 +536,12 @@
     const listHtml = tab === 'partner'
       ? `<div class="empty" id="tabpanel" role="tabpanel" aria-labelledby="tab-partner"><b>파트너 채널</b><span class="tag tag--off">현재 미운영</span><p>현재는 직영 채널만 이용할 수 있습니다.</p><p class="note">고른 명단은 그대로입니다.</p></div>`
       : `<div id="tabpanel" role="tabpanel" aria-labelledby="tab-${tab}"><ul class="chlist">${shown.map((cid) => chRow(cid, d, rowMsg && rowMsg.id === cid ? rowMsg.text : '')).join('')}</ul>
-         <div class="tbl-foot">${toggle}<span class="right">10곳에 한 편씩은 예시 배분입니다.</span></div></div>`;
+         <div class="tbl-foot">${toggle}${addBtn}<span class="right">10곳에 한 편씩은 예시 배분입니다.</span></div></div>`;
     const sum = `<span>올릴 채널 <b>${rc.n}곳</b></span><span>바꾼 채널 <b>${swapped}곳</b></span><span>채널을 바꿔도 비용은 같습니다.</span>`;
     const dis = rc.ok ? '' : ' disabled';
     return shell('a2', `앱 > 마이 앱 > 뷰엑스 > 상품별 홍보`, `${vxHead('promo')}
       ${head('a2', '<span class="tag tag--vx">제휴 시 추가</span>')}
-      ${actbar(sum, `<button type="button" class="btn btn--vx" data-act="to-a3"${dis}>${rc.n}곳 선택 · 비용 보기</button>`, warn)}
+      ${actbar(sum, `<button type="button" class="btn btn--vx" data-act="to-a3"${dis}>${rc.n}곳 선택 · 비용 보기</button>`, warn, addBtn)}
       ${flash('a2')}
       ${libBar('a2')}
       <div class="a2">
@@ -537,7 +557,7 @@
           </div>
         </section>
         <section class="panel panel--vx" aria-labelledby="a2-ch">
-          <div class="panel__head"><h2 id="a2-ch">추천 채널 10곳</h2><span class="tag">유튜브 쇼츠</span><span class="tag">국내</span></div>
+          <div class="panel__head"><h2 id="a2-ch">추천 채널 ${d.roster.length}곳</h2><span class="tag">유튜브 쇼츠</span><span class="tag">국내</span></div>
           <div class="panel__body">
             <div class="tabs" role="tablist" aria-label="채널 보기">${tabBtn('all', '전체')}${tabBtn('direct', '뷰엑스 직영')}${tabBtn('partner', '파트너 채널')}</div>
             ${listHtml}
@@ -698,7 +718,7 @@
           <div class="reuse__item"><h3>영상 파일 받기</h3><p>받을 수 있는 파일과 사용 범위를 먼저 보여 줍니다.</p><button type="button" class="btn btn--line" data-act="files" data-id="${pid}" aria-haspopup="dialog">영상 파일 받기</button></div>
           <div class="reuse__item"><h3>상세페이지에 붙이기<span class="tag tag--vx">제휴 시 추가 · 미리보기</span></h3><p>붙일 위치를 미리 봅니다. 실제 상품 페이지는 바뀌지 않습니다.</p><button type="button" class="btn btn--line" data-act="pdp" data-id="${pid}" aria-haspopup="dialog">상세페이지에 붙이기</button></div>
         </div>
-        <div class="actions"><button type="button" class="btn" data-act="save-from-a5" data-id="${pid}">내 구성에 저장</button><span class="note">첫 장면과 고른 채널을 함께 저장합니다. 상품 목록과 상품별 홍보의 ‘내 구성 모음’에 보입니다.</span></div></div>
+        <div class="actions"><button type="button" class="btn" data-act="save-from-a5" data-id="${pid}">내 구성에 저장</button><span class="note">첫 장면과 고른 채널을 함께 저장합니다. ${(c.exclude || []).length ? `다음 추천에서 뺄 채널: ${c.exclude.map((x) => CH[x].name).join(', ')}.` : '다음 추천에서 빼는 채널은 없습니다.'}</span></div></div>
       </section>`);
   }
 
@@ -713,7 +733,7 @@
   }
   function B1() {
     const b = S.b;
-    const sum = `<span>꼭 담을 장면 <b>${esc(DIRECTIONS[b.direction])}</b></span><span>영상 제작까지 맡기기 <b>${b.makeVideo ? '켜짐' : '꺼짐'}</b></span>`;
+    const sum = `<span>꼭 담을 장면 <b>${esc(DIRECTIONS[b.direction])}</b></span><span>영상 제작까지 맡기기 <b>${b.makeVideo ? '켜짐' : '꺼짐'}</b></span>${b.invite ? `<span>다시 부를 채널 <b>${esc(B_PROPS[b.invite].name)}</b></span>` : ''}`;
     return shell('b1', '크리에이터 마케팅 > 슈퍼딜 > 슈퍼딜 등록', `${head('b1', '<span class="tag tag--native">기존 메뉴를 바탕으로 만든 예시</span>')}
       ${actbar(sum, '<button type="button" class="btn btn--native" data-act="b-recruit">이 방향으로 모집하기</button>')}
       ${flash('b1')}
@@ -739,9 +759,10 @@
     return shell('b2', '크리에이터 마케팅 > 슈퍼딜 > 신청자', `${head('b2', '<span class="tag tag--native">기존 메뉴를 바탕으로 만든 예시</span>')}
       <p class="sum-line"><span>공통 조건 <b>${esc(DIRECTIONS[dir])}</b></span><span>신청 <b>${keys.length}곳</b></span><span class="note">예시에서는 지원 대기 시간을 생략했습니다.</span></p>
       ${b.makeVideo ? '' : '<p class="msg msg--info" role="status">‘영상 제작까지 맡기기’를 끈 모집이라 직영 채널은 신청하지 않았습니다.</p>'}
+      ${b.invite && !keys.includes(b.invite) ? `<p class="msg msg--info" role="status">‘${esc(B_PROPS[b.invite].name)}’는 영상 제작까지 맡기는 모집에만 신청합니다.</p>` : ''}
       <div class="proposals">${keys.map((key) => { const pr = B_PROPS[key]; return `<article class="proposal${key === 'direct' ? ' is-direct' : ''}" aria-labelledby="pr-${key}">
         ${propFrame(key, dir)}
-        <div class="proposal__body"><h3 id="pr-${key}">${esc(pr.name)}<span class="tag ${key === 'direct' ? 'tag--direct' : 'tag--indie'}">${esc(pr.op)}</span><span class="tag tag--virtual">가상</span></h3>
+        <div class="proposal__body"><h3 id="pr-${key}">${esc(pr.name)}<span class="tag ${key === 'direct' ? 'tag--direct' : 'tag--indie'}">${esc(pr.op)}</span><span class="tag tag--virtual">가상</span>${b.invite === key ? '<span class="tag tag--vx">다시 부른 채널</span>' : ''}</h3>
           <p class="proposal__idea">${esc(pr.idea[dir])}</p>
           <p class="avg">최근 5편 평균 조회수 ${num(pr.avg)}회 · 가상</p>
           <div class="actions"><button type="button" class="btn ${b.chosen === key ? 'btn--vx' : 'btn--line'}" data-act="b-choose" data-id="${key}">이 제안 선택</button>${b.chosen === key ? '<span class="tag tag--vx">선택됨</span>' : ''}</div></div>
@@ -788,7 +809,7 @@
     const results = b.published ? `<section class="panel" aria-labelledby="b4-r"><div class="panel__head"><h2 id="b4-r">게시 결과</h2><span class="tag tag--virtual">예시 집계 · 실적 아님</span></div>
       <div class="panel__body"><div class="stat-row"><div class="stat"><b class="num">${num(pr.res[0])}</b><span>조회</span></div><div class="stat"><b class="num">${num(pr.res[1])}</b><span>좋아요</span></div><div class="stat"><b class="num">${num(pr.res[2])}</b><span>댓글</span></div></div>
       <div class="metric-off"><b>카페24 성과 리포트</b><span>제공 범위 안에서 확인합니다.</span><span class="tag tag--off">예시 생략</span></div>
-      <div class="actions"><button type="button" class="btn" data-act="b-again">이 가이드로 다시 모집</button><span class="note">상품, 제작비, 영상 권리는 복사하지 않습니다.</span></div></div></section>` : '';
+      <div class="actions"><label class="check"><input type="checkbox" data-act="b-invite"${b.inviteNext === false ? '' : ' checked'}>이 채널을 다음 모집에 다시 부르기</label><button type="button" class="btn" data-act="b-again">이 가이드로 다시 모집</button><span class="note">상품, 제작비, 영상 권리는 복사하지 않습니다.</span></div></div></section>` : '';
     return shell('b4', '크리에이터 마케팅 > 슈퍼딜 > 콘텐츠 검토', `${head('b4', '<span class="tag tag--native">기존 메뉴를 바탕으로 만든 예시</span>')}
       ${example ? '<p class="msg msg--info" role="status">예시 상태입니다. 선정과 결제를 마친 상태로 엽니다.</p>' : ''}
       <div class="compare">
@@ -848,7 +869,7 @@
       if (!ib.done) tail = `<fieldset class="seg" aria-labelledby="ib-${i}">${choice('now', '지금 준비')}${choice('later', '나중에 보기')}${choice('skip', '이번엔 넘기기')}</fieldset>`;
       else if (it.decision === 'now') tail = `<div class="inbox-item__done"><span class="chip chip--draft">지금 준비</span><button type="button" class="btn btn--vx" data-act="open-ready" data-id="${it.productId}">${esc(p.name)} 구성 열기</button></div>`;
       else if (it.decision === 'later') tail = `<div class="inbox-item__done"><span class="chip chip--none">나중에 보기</span><button type="button" class="btn btn--line" data-act="prep-now" data-id="${i}">지금 준비하기</button></div>`;
-      else tail = '<div class="inbox-item__done"><span class="chip chip--none">이번엔 넘김</span><span class="note">이번 주에는 넘겼습니다.</span></div>';
+      else tail = '<div class="inbox-item__done"><span class="chip chip--none">이번엔 넘김</span><span class="note">이번에는 넘겼습니다.</span></div>';
       return `<article class="inbox-item${it.decision ? ' is-decided' : ''}" aria-labelledby="ib-${i}">
         <div class="mini">${frame(p.kind, KINDS[p.kind][d.scene].states[0], 1, KINDS[p.kind][d.scene].label)}</div>
         <div><h3 id="ib-${i}">${esc(p.name)}<span class="tag">${it.why === 'event' ? '행사' : '재입고'}</span></h3><p>${esc(why)} ${esc(diff)}</p></div>
@@ -1027,7 +1048,7 @@
     'exclude-swapped'(el) { S.a.excludeSwapped = el.checked; save(); },
     'save-comp'() {
       const pid = S.a.productId; const d = draftFor(pid);
-      const ex = S.a.excludeSwapped ? Object.values(d.swaps) : [];
+      const ex = S.a.excludeSwapped ? Object.values(d.swaps).filter((x) => !d.roster.includes(x)) : [];
       addLib(pid, { scene: d.scene, roster: d.roster, swaps: d.swaps, exclude: ex }); save(); render();
       say('구성을 저장했습니다. 첫 장면과 고른 채널을 함께 저장했습니다.');
     },
@@ -1038,7 +1059,7 @@
       const pid = S.a.productId; const d = draftFor(pid);
       if (!rosterCheck(d.roster).ok) return;
       el.disabled = true;
-      S.orders[pid] = { scene: d.scene, roster: d.roster.slice(), swaps: { ...d.swaps }, paid: true, approved: false, revision: null, revCount: 0, long: false };
+      S.orders[pid] = { scene: d.scene, roster: d.roster.slice(), swaps: { ...d.swaps }, exclude: S.a.excludeSwapped ? Object.values(d.swaps).filter((x) => !d.roster.includes(x)) : [], paid: true, approved: false, revision: null, revCount: 0, long: false };
       delete S.campaigns[pid];
       S.view.a4 = pid; S.a.rights = false;
       S.flash = { route: 'a4', text: '예시 결제를 마쳤습니다. 첫 영상이 도착했습니다.' };
@@ -1068,7 +1089,7 @@
     approve(el) {
       const pid = el.dataset.id; const o = S.orders[pid]; if (!o || (o.revision && o.revision.status === 'requested')) return;
       o.approved = true;
-      S.campaigns[pid] = { scene: o.scene, roster: o.roster.slice(), swaps: { ...o.swaps }, done: false, viewed: true };
+      S.campaigns[pid] = { scene: o.scene, roster: o.roster.slice(), swaps: { ...o.swaps }, exclude: (o.exclude || []).slice(), done: false, viewed: true };
       S.inbox.items = S.inbox.items.filter((x) => x.productId !== pid);
       S.view.a5 = pid;
       S.flash = { route: 'a5', text: '게시를 승인했습니다. 시작일부터 순차로 올라갑니다.' };
@@ -1106,7 +1127,7 @@
     },
     'save-from-a5'(el) {
       const pid = el.dataset.id; const c = S.campaigns[pid];
-      addLib(pid, { scene: c.scene, roster: c.roster, swaps: c.swaps, exclude: Object.values(c.swaps || {}) }); save(); render(); say('내 구성에 저장했습니다. 첫 장면과 고른 채널을 함께 저장했습니다.');
+      addLib(pid, { scene: c.scene, roster: c.roster, swaps: c.swaps, exclude: (c.exclude || []).slice() }); save(); render(); say('내 구성에 저장했습니다. 첫 장면과 고른 채널을 함께 저장했습니다.');
     },
     'b-dir'(el) { S.b.direction = el.value; save(); render(); },
     'b-make'() { S.b.makeVideo = !S.b.makeVideo; if (!S.b.makeVideo && S.b.chosen === 'direct') S.b.chosen = null; save(); render(); const b = appEl.querySelector('[data-act="b-make"]'); if (b) b.focus(); },
@@ -1121,7 +1142,14 @@
     'b-rev-send'() { const v = (dlg.querySelector('input[name="brev"]:checked') || {}).value || 'long'; S.b.revision = { status: 'requested', kind: v }; save(); render(); closeDlg('[data-act="b-rev-ready"]'); say('수정을 요청했습니다.'); },
     'b-rev-ready'() { S.b.revision = { status: 'ready', kind: (S.b.revision && S.b.revision.kind) || 'long' }; save(); render(); say('수정본이 도착했습니다.'); },
     'b-publish'() { if (S.b.revision && S.b.revision.status === 'requested') return; S.b.published = true; save(); render(); say('게시했습니다. 결과는 예시 집계입니다.'); },
-    'b-again'() { const keep = { direction: S.b.direction, makeVideo: S.b.makeVideo }; S.b = { ...keep, chosen: null, selected: false, paid: false, revision: null, published: false }; S.flash = { route: 'b1', text: '지난 가이드의 소개 방향만 불러왔습니다. 상품, 제작비, 영상 권리는 새로 정합니다.' }; save(); go('b1'); },
+    'b-again'() {
+      const invite = S.b.inviteNext === false ? null : S.b.chosen;
+      const keep = { direction: S.b.direction, makeVideo: S.b.makeVideo, inviteNext: S.b.inviteNext !== false };
+      S.b = { ...keep, chosen: null, selected: false, paid: false, revision: null, published: false, invite };
+      S.flash = { route: 'b1', text: `지난 가이드의 소개 방향을 불러왔습니다.${invite ? ` ‘${B_PROPS[invite].name}’도 다시 부릅니다.` : ''} 상품, 제작비, 영상 권리는 새로 정합니다.` };
+      save(); go('b1');
+    },
+    'b-invite'(el) { S.b.inviteNext = el.checked; save(); },
     'alert-toggle'(el) { const D = S.c.draft; const pid = el.dataset.id; const k = el.dataset.k; D[pid][k] = !D[pid][k]; save(); render(); const b = appEl.querySelector(`[data-act="alert-toggle"][data-id="${pid}"][data-k="${k}"]`); if (b) b.focus(); },
     'alert-save'() {
       const D = S.c.draft; Object.keys(D).forEach((pid) => { S.products[pid].alert = { ...D[pid] }; });
@@ -1144,6 +1172,25 @@
       S.inbox.items = S.inbox.items.filter((x) => x.decision !== 'skip').concat(S.inbox.items.filter((x) => x.decision === 'skip'));
       save(); render(); const cc = counts(); say(`정리를 마쳤습니다. 준비 ${cc.ready}건, 나중 ${cc.later}건입니다.`);
       const t = appEl.querySelector('[data-title]'); if (t) t.focus();
+    },
+    'add-open'() {
+      const d = draftFor(S.a.productId); const ex = excluded();
+      const avail = ALT.concat(BASE).filter((x, i, a) => a.indexOf(x) === i && !d.roster.includes(x));
+      const exList = avail.filter((x) => ex.has(x)); const list = exList.length ? exList : avail;
+      openDlg('채널 한 곳 추가', `<p class="note--md">제외한 채널 중 다시 쓸 곳을 골라 주세요.</p><div class="cand">${list.map((cid) => { const c = CH[cid]; return `<div class="cand__row${c.closed ? ' is-closed' : ''}"><div><div class="ch-name"><b>${esc(c.name)}</b><span class="tag tag--direct">메타버즈 직영</span><span class="tag tag--virtual">가상</span>${ex.has(cid) ? '<span class="tag">제외한 채널</span>' : ''}</div><p class="reason">${esc(c.topic)}. ${esc(c.reason)}</p>${c.closed ? '' : `<p class="avg">최근 5편 평균 조회수 ${num(c.avg)}회 · 가상</p>`}</div>${c.closed ? '<span class="tag tag--off">이번 일정 마감</span>' : `<button type="button" class="btn btn--sm btn--vx" data-act="add-to" data-id="${cid}">이 채널 다시 넣기</button>`}</div>`; }).join('')}</div><p class="note">채널을 바꿔도 비용은 같습니다.</p>`);
+    },
+    'add-to'(el) {
+      const id = el.dataset.id; const d = draftFor(S.a.productId);
+      if (d.roster.length >= 10 || d.roster.includes(id) || CH[id].closed) return;
+      d.roster.push(id); d.added = (d.added || []).concat(id);
+      save(); render(); closeDlg(`[data-act="remove-added"][data-id="${id}"]`);
+      say(`다시 넣었습니다: ${CH[id].name}.`);
+    },
+    'remove-added'(el) {
+      const id = el.dataset.id; const d = draftFor(S.a.productId);
+      d.roster = d.roster.filter((x) => x !== id); d.added = (d.added || []).filter((x) => x !== id);
+      save(); render(); say(`뺐습니다: ${CH[id].name}.`);
+      const b = appEl.querySelector('[data-act="add-open"]'); if (b) b.focus();
     },
     'prep-now'(el) {
       const it = S.inbox.items[Number(el.dataset.id)]; if (!it || it.decision !== 'later') return;
