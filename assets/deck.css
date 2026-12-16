@@ -433,7 +433,7 @@ svg { display: block; }
 .cover-steps__more { display: block; font-size: var(--fs-xs); font-weight: 500; color: var(--color-muted); }
 .trio__sub { font-size: var(--fs-sm); color: var(--color-muted); }
 .statline { padding: var(--s-4) var(--s-5); background: var(--color-accent-soft); font-size: var(--fs-md); line-height: 1.55; font-weight: 500; }
-.statline b { font-weight: 700; color: var(--color-accent); font-variant-numeric: tabular-nums; }
+.statline b { font-weight: 700; color: var(--color-accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .roles3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
 .roles3 > div { display: grid; gap: var(--s-1); align-content: start; padding: var(--s-3) var(--s-4); background: var(--color-paper-2); font-size: var(--fs-sm); line-height: 1.45; }
 .roles3 dt { font-size: var(--fs-xs); font-weight: 700; color: var(--color-accent); }
