@@ -5,11 +5,23 @@
   const current = document.querySelector('[data-current]');
   const prevBtn = document.querySelector('[data-prev]');
   const nextBtn = document.querySelector('[data-next]');
+  const bar = document.querySelector('.bar');
   let index = 0;
   let lock = null;
   let lockTimer = 0;
 
   const pad = (n) => String(n).padStart(2, '0');
+
+  function barSpace() {
+    if (!bar) return 0;
+    const style = getComputedStyle(bar);
+    return style.position === 'sticky' || style.position === 'fixed' ? bar.getBoundingClientRect().height + 12 : 0;
+  }
+
+  function jumpTo(el) {
+    const top = el.getBoundingClientRect().top + window.scrollY - barSpace();
+    window.scrollTo({ top: Math.max(0, Math.round(top)), behavior: 'auto' });
+  }
 
   function render() {
     if (current) current.textContent = pad(index + 1);
@@ -25,7 +37,7 @@
     clearTimeout(lockTimer);
     lockTimer = setTimeout(release, 150);
     render();
-    slides[i].scrollIntoView({ behavior: 'auto', block: 'start' });
+    jumpTo(slides[i]);
     if (slides[i].id) {
       history.replaceState(null, '', location.pathname + location.search + '#' + slides[i].id);
     }
@@ -80,8 +92,28 @@
     }
   });
 
-  const fromHash = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-  if (fromHash && slides.includes(fromHash)) index = slides.indexOf(fromHash);
+  function hashTarget() {
+    if (!location.hash) return null;
+    const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    return el && slides.includes(el) ? el : null;
+  }
+
+  function alignToHash() {
+    const el = hashTarget();
+    if (!el) return;
+    index = slides.indexOf(el);
+    lock = index;
+    clearTimeout(lockTimer);
+    lockTimer = setTimeout(release, 150);
+    render();
+    jumpTo(el);
+  }
+
+  window.addEventListener('hashchange', alignToHash);
+  const start = hashTarget();
+  if (start) index = slides.indexOf(start);
   render();
-  requestAnimationFrame(measure);
+  requestAnimationFrame(() => { if (start) alignToHash(); else measure(); });
+  if (start && document.fonts && document.fonts.ready) document.fonts.ready.then(alignToHash);
+  window.addEventListener('load', () => { if (hashTarget()) alignToHash(); });
 })();

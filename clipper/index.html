@@ -13,18 +13,22 @@
 <script src="../assets/deck.js" defer></script>
 </head>
 <body>
-<header class="topstrip">
+<header class="topstrip topstrip--phone">
   <a class="relay" href="https://jayden-ai-macstudio.tailb8375a.ts.net/">Relay 프롬프트로 돌아가기</a>
   <a class="hub" href="../">제안서 목록</a>
 </header>
 <nav class="bar" aria-label="장표 이동">
+  <div class="bar__home">
+    <a class="relay" href="https://jayden-ai-macstudio.tailb8375a.ts.net/">Relay 프롬프트로 돌아가기</a>
+    <a class="hub" href="../">제안서 목록</a>
+  </div>
   <p class="bar__name">클리퍼 카페24 스토어 입점 제안서</p>
   <div class="bar__ctl">
     <button type="button" class="bar__btn" data-prev aria-label="이전 장"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
     <p class="bar__count"><span data-current>01</span> / 13</p>
     <button type="button" class="bar__btn" data-next aria-label="다음 장"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
   </div>
-  <a class="bar__pdf" href="clipper-cafe24-proposal.pdf" download target="_blank" rel="noopener">PDF 다운로드</a>
+  <a class="bar__pdf" href="clipper-cafe24-proposal.pdf" download="clipper-cafe24-proposal.pdf">PDF 다운로드</a>
 </nav>
 
 <main class="deck">
@@ -34,22 +38,19 @@
     <div class="cover">
       <div class="cover__main">
         <h1 id="c01-t">카페24에서 고른 상품으로 숏폼을 만듭니다</h1>
-        <p class="cover__sub">상품은 관리자에서 고르고, 영상은 셀러의 PC에서 만듭니다.</p>
+        <p class="cover__sub">카페24에서 고른 상품으로 셀러가 PC에서 영상을 만듭니다. 제작 도구는 카페24 스토어에서 월 구독으로 판매하는 안입니다.</p>
         <ol class="cover-steps" aria-label="제휴 흐름">
-          <li class="is-key">관리자에서 상품 선택</li>
-          <li>PC에서 제작과 편집</li>
-          <li class="is-key">관리자에 완성본 등록</li>
-          <li class="is-later">추가 협의: 셀러 승인 후 상세페이지에 영상 등록</li>
+          <li class="is-key">상품 선택</li>
+          <li>PC에서 편집</li>
+          <li class="is-key">완성본 등록</li>
+          <li class="is-later">셀러 승인 후 상세페이지 등록<span class="cover-steps__more">추가 협의</span></li>
         </ol>
         <p class="cover__doc"><strong>클리퍼(CLIPPER) 카페24 스토어 입점 제안서</strong><span>메타버즈, 2026년 12월</span></p>
       </div>
       <div class="field">
-        <h2>카페24와 먼저 정하고 싶은 것</h2>
-        <ol class="asklist">
-          <li>PC 프로그램을 스토어 앱의 일부로 연결할 조건</li>
-          <li>관리자에서 고른 상품을 PC로 보내고 완성본을 다시 등록하는 흐름 검증</li>
-          <li>스토어 안에서 처리할 구독 결제와 해지 방식</li>
-        </ol>
+        <h2 class="field__label">첫 시범 운영 제안</h2>
+        <p class="field__big">PC로 작업하는 셀러와 상품 선택부터 영상 등록까지 확인합니다.</p>
+        <p class="field__note">함께 정할 조건은 12장과 13장에 정리했습니다.</p>
       </div>
     </div>
     <footer class="folio"><span></span><span>01 / 13</span></footer>
@@ -153,7 +154,7 @@
   <div class="slide__in">
     <header class="slide__head">
       <h2 id="c05-t">영상 한 편을 여러 버전으로 만듭니다</h2>
-      <p class="status">현재 서비스</p>
+      <p class="status status--prop">제휴 제안</p>
     </header>
     <div class="slide__body slide__body--top">
       <ol class="rail" aria-label="진행 단계">
@@ -164,8 +165,8 @@
       <div class="c06">
         <figure class="mock">
           <div class="mock__screen" aria-hidden="true">
-            <div class="mock__top"><span class="mock__path">클리퍼 PC 프로그램</span><span class="mock__flag mock__flag--pc">PC 작업 예시</span></div>
-            <div class="row-between notice"><span>카페24에서 받은 상품: <strong>접이식 장바구니</strong></span><span class="mock__flag">연동 화면 예시</span></div>
+            <div class="mock__top"><span class="mock__path">클리퍼 PC 프로그램</span><span class="mock__flag">연동 화면 예시</span></div>
+            <div class="notice"><span>연동 예시: <strong>접이식 장바구니</strong></span></div>
             <div class="pcmock">
               <div class="pcmock__src"><span class="scene__frame"></span><span>원본: 셀러가 고른 장바구니 사용 영상</span></div>
               <ol class="vers">
@@ -176,13 +177,16 @@
             </div>
             <div class="mock__acts"><span class="mock__act mock__act--ghost">편집</span><span class="mock__act">내보내기</span></div>
           </div>
-          <figcaption class="visually-hidden">PC 작업 예시. 카페24에서 받은 접이식 장바구니 작업에 셀러가 고른 사용 영상을 넣고, 장면 순서와 자막을 바꾼 세 버전을 만든 뒤 내보냅니다.</figcaption>
+          <figcaption class="visually-hidden">연동 화면 예시. 관리자에서 고른 접이식 장바구니 작업에 셀러가 고른 사용 영상을 넣고, 장면 순서와 자막을 바꾼 세 버전을 만든 뒤 내보냅니다.</figcaption>
         </figure>
-        <div class="opts">
-          <div><strong>1:N 숏폼 베리에이션</strong><span>원본 한 편에서 자막과 순서를 바꾼 여러 버전을 만듭니다.</span></div>
-          <div><strong>상품 큐레이션</strong><span>셀러가 확인한 순위로 순위별 대본을 만듭니다.</span></div>
-          <div><strong>해외영상 to 숏폼</strong><span>사용권이 있는 해외 영상을 한국어로 더빙합니다.</span></div>
-          <div><p class="status status--more">추가 협의</p><strong>판매수량으로 대본 만들기</strong><span>동의를 받은 뒤 고른 상품의 기간별 판매수량을 비교합니다.</span></div>
+        <div class="c06__side">
+          <div class="opts__head"><h3>현재 PC에서 쓰는 기능</h3><p class="status">현재 서비스</p></div>
+          <div class="opts">
+            <div><strong>영상 한 편을 여러 버전으로</strong><span>자막과 순서를 바꿉니다.</span></div>
+            <div><strong>순위별 대본 만들기</strong><span>셀러가 확인한 인기 순위로 만듭니다.</span></div>
+            <div><strong>해외 영상 한국어 더빙</strong><span>사용권이 있는 영상만 씁니다.</span></div>
+          </div>
+          <div class="dashed"><p class="status status--more">추가 협의</p><strong>판매수량으로 대본 만들기</strong></div>
         </div>
       </div>
     </div>
@@ -213,7 +217,7 @@
             </div>
             <div class="mock__acts"><span class="mock__act mock__act--ghost">미리보기</span><span class="mock__act">이 상품에 등록</span></div>
           </div>
-          <figcaption class="visually-hidden">연동 화면 예시. 관리자 앱에서 PC로 내보낸 세 버전 가운데 두 개를 골라 접이식 장바구니 작업 목록에 등록합니다.</figcaption>
+          <figcaption class="visually-hidden">연동 화면 예시. PC에서 내보낸 영상 세 편 중 두 편을 골라 관리자 앱의 상품별 목록에 등록합니다.</figcaption>
         </figure>
         <div class="c06__side">
           <p class="lead">셀러가 고른 파일만 상품에 연결합니다.</p>
@@ -282,25 +286,25 @@
         <table class="roles">
           <thead><tr><th scope="col">업무</th><th scope="col">카페24</th><th scope="col">메타버즈</th></tr></thead>
           <tbody>
-            <tr><th scope="row">설치와 상품 선택</th><td data-label="카페24">앱 심사, 관리자 진입, 상품 읽기 권한</td><td data-label="메타버즈">관리자 앱 개발, 선택한 상품 연결</td></tr>
+            <tr><th scope="row">설치와 상품 선택</th><td data-label="카페24">앱 심사와 관리자 진입</td><td data-label="메타버즈">관리자 앱 개발</td></tr>
             <tr><th scope="row">제작과 등록</th><td data-label="카페24">PC 연결과 파일 등록 범위 검토</td><td data-label="메타버즈">PC 제작과 편집, 파일 관리, 기술 지원</td></tr>
             <tr><th scope="row">요금과 해지</th><td data-label="카페24">승인한 결제와 정산 절차</td><td data-label="메타버즈">이용권 반영, 해지 연동, 고객 응대</td></tr>
           </tbody>
         </table>
         <ol class="flow" aria-label="정보가 오가는 순서">
-          <li><span class="flow__who">관리자 앱</span>상품 읽기 동의</li>
+          <li><span class="flow__who">관리자 앱</span>셀러가 상품 읽기에 동의<small>Admin API, OAuth 2.0</small></li>
           <li><span class="flow__who">메타버즈 서버</span>선택한 상품과 작업 연결</li>
           <li class="is-key"><span class="flow__who">셀러 PC</span>작업 확인과 제작</li>
           <li><span class="flow__who">관리자 앱</span>고른 결과만 등록</li>
         </ol>
         <div class="split3">
-          <p class="note">주문자 정보는 받지 않습니다. 연결 방식은 Admin API, OAuth 2.0, 상품 읽기 권한부터 검토합니다.</p>
+          <p class="note">상품 정보만 읽고, 주문자 정보는 받지 않습니다.</p>
           <p class="note">AI 사용을 미리 알리고 생성 결과물에 표시합니다. 광고로 게시할 때는 별도 표시 기준을 따릅니다.</p>
-          <div class="dashed"><p class="status status--more">추가 협의</p><p class="note">판매수량 통계 읽기 권한으로 고른 상품의 기간별 판매수량을 보고 대본을 만듭니다.</p></div>
+          <div class="dashed"><p class="status status--more">추가 협의</p><p class="note">판매수량 통계 읽기 권한으로 고른 상품의 대본 만들기</p></div>
         </div>
       </div>
     </div>
-    <footer class="folio"><span>클리퍼 카페24 스토어 입점 제안서</span><span>참고 <a href="https://developers.cafe24.com/docs/api/admin">카페24 개발자센터 Admin API</a></span><span>09 / 13</span></footer>
+    <footer class="folio"><span>클리퍼 카페24 스토어 입점 제안서</span><span>참고 <a href="https://apidocs.cafe24.com/docs/admin/get-reports-salesvolume">카페24 판매수량 통계 조회</a></span><span>09 / 13</span></footer>
   </div>
 </section>
 
@@ -354,10 +358,10 @@
           <p class="lead">어디에 올릴지는 셀러가 고릅니다.</p>
           <h3>카페24가 얻는 것</h3>
           <ul class="ticks">
-            <li>AI로 영상을 만드는 구독 앱</li>
-            <li>상품 관리에서 영상 제작으로 이어지는 선택지</li>
-            <li>쇼핑 콘텐츠를 늘릴 기회</li>
+            <li>상품을 고른 셀러가 영상 제작 도구를 바로 구독합니다.</li>
+            <li>AI로 영상을 만드는 구독 앱이 스토어에 더해집니다.</li>
           </ul>
+          <p class="statline">2025년 카페24 스토어 거래액은 전년보다 <b>66%</b> 늘었습니다.</p>
           <p class="note">직영 채널에 올리려면 뷰엑스를 별도로 이용할 수 있습니다.</p>
         </div>
         <div>
@@ -371,7 +375,7 @@
         </div>
       </div>
     </div>
-    <footer class="folio"><span>클리퍼 카페24 스토어 입점 제안서</span><span>11 / 13</span></footer>
+    <footer class="folio"><span>클리퍼 카페24 스토어 입점 제안서</span><span>출처 <a href="https://news.cafe24.com/kr/cafe24-store-2025-growth">카페24 2025년 스토어 성장 발표</a></span><span>11 / 13</span></footer>
   </div>
 </section>
 
@@ -383,14 +387,13 @@
     </header>
     <div class="slide__body slide__body--roomy">
       <ol class="phases">
-        <li><span class="phase__n">1</span><h3>사전 협의</h3><p>배포 경로와 몰 인증, 가격, 해지, 파일 보관을 먼저 정합니다.</p></li>
+        <li><span class="phase__n">1</span><h3>사전 협의</h3><p>설치 경로와 쇼핑몰 인증 방식을 정합니다. 구독료와 해지 후 이용권 처리, 파일 보관·삭제 기준을 함께 정합니다.</p></li>
         <li><span class="phase__n">2</span><h3>테스트 몰 확인</h3><p>상품 선택부터 완성본 등록까지 연결을 확인합니다.</p></li>
-        <li><span class="phase__n">3</span><h3>심사 후 출시</h3><p>상세페이지 등록은 추가 권한과 변경 심사 뒤에 진행합니다.</p></li>
+        <li><span class="phase__n">3</span><h3>심사 후 출시</h3><p>먼저 앱 안에 완성본을 등록합니다. 상세페이지에 올리는 기능은 별도로 협의합니다.</p></li>
       </ol>
-      <p>별도 가입이나 외부 결제로 안내하지 않습니다.</p>
-      <p class="note">설치 방식이 허용되지 않으면 출시를 보류하고, 관리자 안에서 끝나는 웹 제작안을 따로 검토합니다.</p>
+      <p>별도 가입이나 외부 결제로 안내하지 않습니다. 카페24가 승인한 방식으로만 설치합니다.</p>
     </div>
-    <footer class="folio"><span>클리퍼 카페24 스토어 입점 제안서</span><span>참고 <a href="https://developers-001.cafe24.com/app/front/app/launch/examine">카페24 앱 심사 안내</a></span><span>12 / 13</span></footer>
+    <footer class="folio"><span>클리퍼 카페24 스토어 입점 제안서</span><span>참고 <a href="https://developers.cafe24.com/app/front/app/launch/examine">카페24 앱 심사 안내</a></span><span>12 / 13</span></footer>
   </div>
 </section>
 
